@@ -159,6 +159,9 @@ class DT_Custom_Login_Facebook {
         }
 
         try {
+            // Accept only a token issued for this app.
+            $fb->getOAuth2Client()->debugToken( $params['token'] )->validateAppId( $dt_custom_login['facebook_public_key'] );
+
             $fb_response = $fb->get( '/me?fields=name,email,first_name,last_name', $params['token'] );
 
             $payload = $fb_response->getDecodedBody();
@@ -278,6 +281,9 @@ class DT_Custom_Login_Facebook {
         }
 
         try {
+            // Accept only a token issued for this app.
+            $fb->getOAuth2Client()->debugToken( $params['token'] )->validateAppId( $dt_custom_login['facebook_public_key'] );
+
             $fb_response = $fb->get( '/me?fields=name,email,first_name,last_name', $params['token'] );
 
             $payload = $fb_response->getDecodedBody();
