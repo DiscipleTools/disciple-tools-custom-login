@@ -189,6 +189,8 @@ class DT_Custom_Login_Google {
         if ( $payload ) {
             $google_user_id = $payload['sub'];
             $user_email = $payload['email'];
+            // Link only a verified Google address.
+            $email_verified = ! empty( $payload['email_verified'] ) && ( true === $payload['email_verified'] || 'true' === $payload['email_verified'] );
             $user_nicename = $payload['name'];
             $first_name = $payload['given_name'];
             $last_name = $payload['family_name'];
@@ -249,6 +251,9 @@ class DT_Custom_Login_Google {
         }
         // if no google_sso_email found but user with email does exist
         else if ( empty( $user_id ) && email_exists( $user_email ) ) {
+            if ( ! $email_verified ) {
+                return new WP_Error( __METHOD__, __( 'This email is already registered. Please sign in with your password, then link Google from your profile.', 'location_grid' ), array( 'status' => 403 ) );
+            }
             $user_id = email_exists( $user_email );
             add_user_meta( $user_id, 'google_sso_email', $user_email, true );
 

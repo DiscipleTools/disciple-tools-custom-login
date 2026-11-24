@@ -226,22 +226,8 @@ class DT_Custom_Login_Facebook {
         }
         // if no facebook_sso_email found but user with email does exist
         else if ( empty( $user_id ) && email_exists( $user_email ) ) {
-            $user_id = email_exists( $user_email );
-
-            add_user_meta( $user_id, 'facebook_sso_email', $user_email, true );
-
-            if ( empty( get_user_meta( $user_id, 'first_name' ) ) ) {
-                update_user_meta( $user_id, 'first_name', $first_name );
-            }
-            if ( empty( get_user_meta( $user_id, 'last_name' ) ) ) {
-                update_user_meta( $user_id, 'last_name', $last_name );
-            }
-            if ( empty( get_user_meta( $user_id, 'nickname' ) ) ) {
-                update_user_meta( $user_id, 'nickname', $user_nicename );
-            }
-
-            add_user_to_blog( get_current_blog_id(), $user_id, 'subscriber' ); // add user to ZumeProject site.
-            add_user_to_blog( '12', $user_id, 'subscriber' ); // add user to Zume Vision
+            // Existing accounts link Facebook from their profile first.
+            return new WP_Error( __METHOD__, __( 'This email is already registered. Please sign in with your password, then link Facebook from your profile.', 'location_grid' ), array( 'status' => 403 ) );
         }
 
 
