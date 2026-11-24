@@ -213,6 +213,10 @@ class DT_Custom_Login_Google {
         // if no google_sso_email found and user with email does not exist
         if ( empty( $user_id ) && ! email_exists( $user_email ) ) {
 
+            if ( ! get_option( 'users_can_register' ) ) {
+                return new WP_Error( __METHOD__, __( 'Registration is not open on this site.', 'location_grid' ), array( 'status' => 403 ) );
+            }
+
             // create a user from Google data
             $userdata = array(
                 'user_login'      => sanitize_user( $username, false ) . '_'. rand( 100, 999 ),
