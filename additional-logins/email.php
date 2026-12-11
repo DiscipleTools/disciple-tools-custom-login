@@ -116,6 +116,11 @@ class DT_Custom_Login_Email
             return 0;
         }
 
+        if ( ! get_option( 'users_can_register' ) ) {
+            $error->add( __METHOD__, __( 'Registration is not open on this site.', 'location_grid' ) );
+            return $error;
+        }
+
         if ( ! isset( $_POST['g-recaptcha-response'] ) ) {
             $error->add( __METHOD__, __( 'Missing captcha response. How did you do that?', 'location_grid' ) );
             return $error;

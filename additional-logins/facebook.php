@@ -159,6 +159,9 @@ class DT_Custom_Login_Facebook {
         }
 
         try {
+            // Accept only a token issued for this app.
+            $fb->getOAuth2Client()->debugToken( $params['token'] )->validateAppId( $dt_custom_login['facebook_public_key'] );
+
             $fb_response = $fb->get( '/me?fields=name,email,first_name,last_name', $params['token'] );
 
             $payload = $fb_response->getDecodedBody();
@@ -188,6 +191,10 @@ class DT_Custom_Login_Facebook {
 
         // if no google_sso_email found and user with email does not exist
         if ( empty( $user_id ) && ! email_exists( $user_email ) ) {
+
+            if ( ! get_option( 'users_can_register' ) ) {
+                return new WP_Error( __METHOD__, __( 'Registration is not open on this site.', 'location_grid' ), array( 'status' => 403 ) );
+            }
 
             // create a user from Google data
             $userdata = array(
@@ -226,22 +233,8 @@ class DT_Custom_Login_Facebook {
         }
         // if no facebook_sso_email found but user with email does exist
         else if ( empty( $user_id ) && email_exists( $user_email ) ) {
-            $user_id = email_exists( $user_email );
-
-            add_user_meta( $user_id, 'facebook_sso_email', $user_email, true );
-
-            if ( empty( get_user_meta( $user_id, 'first_name' ) ) ) {
-                update_user_meta( $user_id, 'first_name', $first_name );
-            }
-            if ( empty( get_user_meta( $user_id, 'last_name' ) ) ) {
-                update_user_meta( $user_id, 'last_name', $last_name );
-            }
-            if ( empty( get_user_meta( $user_id, 'nickname' ) ) ) {
-                update_user_meta( $user_id, 'nickname', $user_nicename );
-            }
-
-            add_user_to_blog( get_current_blog_id(), $user_id, 'subscriber' ); // add user to ZumeProject site.
-            add_user_to_blog( '12', $user_id, 'subscriber' ); // add user to Zume Vision
+            // Existing accounts link Facebook from their profile first.
+            return new WP_Error( __METHOD__, __( 'This email is already registered. Please sign in with your password, then link Facebook from your profile.', 'location_grid' ), array( 'status' => 403 ) );
         }
 
 
@@ -288,6 +281,9 @@ class DT_Custom_Login_Facebook {
         }
 
         try {
+            // Accept only a token issued for this app.
+            $fb->getOAuth2Client()->debugToken( $params['token'] )->validateAppId( $dt_custom_login['facebook_public_key'] );
+
             $fb_response = $fb->get( '/me?fields=name,email,first_name,last_name', $params['token'] );
 
             $payload = $fb_response->getDecodedBody();
