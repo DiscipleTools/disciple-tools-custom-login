@@ -5,7 +5,7 @@
  * Description: DELETE ME - I'm a deprecated plugin
  * Text Domain: disciple-tools-custom-login
  * Domain Path: /languages
- * Version:  0.3
+ * Version:  0.4
  * Author URI: https://github.com/DiscipleTools
  * GitHub Plugin URI: https://github.com/DiscipleTools/disciple-tools-custom-login
  * Requires at least: 4.7.0
