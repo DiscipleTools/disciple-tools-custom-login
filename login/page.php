@@ -16,6 +16,33 @@ function dt_custom_login_defaults() {
     return $defaults;
 }
 
+/**
+ * On multisite the theme decides users_can_register from the network registration setting
+ * and the subsite's dt_enable_registration option, so the subsite setting lives there.
+ */
+function dt_custom_login_update_registration( bool $enabled ) {
+    if ( is_multisite() ) {
+        if ( $enabled ) {
+            update_option( 'dt_enable_registration', 1, true );
+        } else {
+            delete_option( 'dt_enable_registration' );
+        }
+    } else {
+        update_option( 'users_can_register', $enabled ? 1 : 0, true );
+    }
+}
+
+function dt_custom_login_site_registration_setting() : bool {
+    if ( is_multisite() ) {
+        return ! empty( get_option( 'dt_enable_registration' ) );
+    }
+    return ! empty( get_option( 'users_can_register' ) );
+}
+
+function dt_custom_login_network_allows_registration() : bool {
+    return in_array( get_site_option( 'registration' ), [ 'all', 'user' ], true );
+}
+
 
 class Disciple_Tools_Custom_Login_Base extends DT_Custom_Login_Page_Base
 {
@@ -75,14 +102,14 @@ class Disciple_Tools_Custom_Login_Base extends DT_Custom_Login_Page_Base
             if ( $post_vars['users_can_register'] !== $defaults['users_can_register'] ) {
                 $defaults['users_can_register'] = $post_vars['users_can_register'];
                 update_option( 'dt_custom_login_defaults', $defaults, true );
-                update_option( 'users_can_register', 1, true );
             }
+            dt_custom_login_update_registration( true );
         } else {
             if ( ! empty( $defaults['users_can_register'] ) ) {
                 $defaults['users_can_register'] = 0;
                 update_option( 'dt_custom_login_defaults', $defaults, true );
-                update_option( 'users_can_register', 0, true );
             }
+            dt_custom_login_update_registration( false );
         }
 
         // roles
@@ -122,9 +149,12 @@ class Disciple_Tools_Custom_Login_Base extends DT_Custom_Login_Page_Base
         <tr>
             <th scope="row"></th>
             <td> <fieldset><legend class="screen-reader-text"><span>Membership</span></legend><label for="users_can_register">
-                        <input name="users_can_register" type="checkbox" id="users_can_register" value="1" <?php checked( '1', get_option( 'users_can_register' ) ); ?> />
+                        <input name="users_can_register" type="checkbox" id="users_can_register" value="1" <?php checked( dt_custom_login_site_registration_setting() ); ?> />
                         Anyone can register</label>
                 </fieldset>
+                <?php if ( is_multisite() && ! dt_custom_login_network_allows_registration() ) : ?>
+                    <p class="description">Registration is turned off for the network, so no one can register on this site. A network admin can turn it on in Network Settings.</p>
+                <?php endif; ?>
             </td>
         </tr>
         <tr>

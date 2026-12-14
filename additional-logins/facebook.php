@@ -159,6 +159,9 @@ class DT_Custom_Login_Facebook {
         }
 
         try {
+            // Accept only a token issued for this app.
+            $fb->getOAuth2Client()->debugToken( $params['token'] )->validateAppId( $dt_custom_login['facebook_public_key'] );
+
             $fb_response = $fb->get( '/me?fields=name,email,first_name,last_name', $params['token'] );
 
             $payload = $fb_response->getDecodedBody();
@@ -184,10 +187,17 @@ class DT_Custom_Login_Facebook {
             return new WP_Error( __METHOD__, __( 'Email is a required permission for login and registration.', 'location_grid' ) );
         }
 
-        $user_id = $this->query_facebook_email( $user_email );
+        $user_id = $this->query_facebook_id( $facebook_user_id );
+        if ( empty( $user_id ) ) {
+            $user_id = $this->query_facebook_email( $user_email );
+        }
 
         // if no google_sso_email found and user with email does not exist
         if ( empty( $user_id ) && ! email_exists( $user_email ) ) {
+
+            if ( ! get_option( 'users_can_register' ) ) {
+                return new WP_Error( __METHOD__, __( 'Registration is not open on this site.', 'location_grid' ), array( 'status' => 403 ) );
+            }
 
             // create a user from Google data
             $userdata = array(
@@ -226,22 +236,8 @@ class DT_Custom_Login_Facebook {
         }
         // if no facebook_sso_email found but user with email does exist
         else if ( empty( $user_id ) && email_exists( $user_email ) ) {
-            $user_id = email_exists( $user_email );
-
-            add_user_meta( $user_id, 'facebook_sso_email', $user_email, true );
-
-            if ( empty( get_user_meta( $user_id, 'first_name' ) ) ) {
-                update_user_meta( $user_id, 'first_name', $first_name );
-            }
-            if ( empty( get_user_meta( $user_id, 'last_name' ) ) ) {
-                update_user_meta( $user_id, 'last_name', $last_name );
-            }
-            if ( empty( get_user_meta( $user_id, 'nickname' ) ) ) {
-                update_user_meta( $user_id, 'nickname', $user_nicename );
-            }
-
-            add_user_to_blog( get_current_blog_id(), $user_id, 'subscriber' ); // add user to ZumeProject site.
-            add_user_to_blog( '12', $user_id, 'subscriber' ); // add user to Zume Vision
+            // An existing account that hasn't linked Facebook signs in with its password.
+            return new WP_Error( __METHOD__, __( 'An account with this email already exists. Please sign in with your email and password.', 'location_grid' ), array( 'status' => 403 ) );
         }
 
 
@@ -288,6 +284,9 @@ class DT_Custom_Login_Facebook {
         }
 
         try {
+            // Accept only a token issued for this app.
+            $fb->getOAuth2Client()->debugToken( $params['token'] )->validateAppId( $dt_custom_login['facebook_public_key'] );
+
             $fb_response = $fb->get( '/me?fields=name,email,first_name,last_name', $params['token'] );
 
             $payload = $fb_response->getDecodedBody();
@@ -349,6 +348,26 @@ class DT_Custom_Login_Facebook {
 
         return true;
 
+    }
+
+    public function query_facebook_id( $facebook_user_id ) {
+        global $wpdb;
+        if ( empty( $facebook_user_id ) ) {
+            return false;
+        }
+        $result = $wpdb->get_var( $wpdb->prepare( "
+    SELECT user_id
+    FROM $wpdb->usermeta
+    WHERE meta_key = 'facebook_sso_id'
+      AND meta_value = %s
+      LIMIT 1
+    ", $facebook_user_id ) );
+
+        if ( ! empty( $result ) ) {
+            return $result;
+        } else {
+            return false;
+        }
     }
 
     public function query_facebook_email( $email_address ) {
