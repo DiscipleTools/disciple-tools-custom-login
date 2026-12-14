@@ -256,7 +256,7 @@ class DT_Custom_Login_Google {
         // if no google_sso_email found but user with email does exist
         else if ( empty( $user_id ) && email_exists( $user_email ) ) {
             if ( ! $email_verified ) {
-                return new WP_Error( __METHOD__, __( 'This email is already registered. Please sign in with your password, then link Google from your profile.', 'location_grid' ), array( 'status' => 403 ) );
+                return new WP_Error( __METHOD__, __( 'An account with this email already exists. Please sign in with your email and password.', 'location_grid' ), array( 'status' => 403 ) );
             }
             $user_id = email_exists( $user_email );
             add_user_meta( $user_id, 'google_sso_email', $user_email, true );

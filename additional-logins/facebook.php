@@ -187,7 +187,10 @@ class DT_Custom_Login_Facebook {
             return new WP_Error( __METHOD__, __( 'Email is a required permission for login and registration.', 'location_grid' ) );
         }
 
-        $user_id = $this->query_facebook_email( $user_email );
+        $user_id = $this->query_facebook_id( $facebook_user_id );
+        if ( empty( $user_id ) ) {
+            $user_id = $this->query_facebook_email( $user_email );
+        }
 
         // if no google_sso_email found and user with email does not exist
         if ( empty( $user_id ) && ! email_exists( $user_email ) ) {
@@ -233,8 +236,8 @@ class DT_Custom_Login_Facebook {
         }
         // if no facebook_sso_email found but user with email does exist
         else if ( empty( $user_id ) && email_exists( $user_email ) ) {
-            // Existing accounts link Facebook from their profile first.
-            return new WP_Error( __METHOD__, __( 'This email is already registered. Please sign in with your password, then link Facebook from your profile.', 'location_grid' ), array( 'status' => 403 ) );
+            // An existing account that hasn't linked Facebook signs in with its password.
+            return new WP_Error( __METHOD__, __( 'An account with this email already exists. Please sign in with your email and password.', 'location_grid' ), array( 'status' => 403 ) );
         }
 
 
@@ -345,6 +348,26 @@ class DT_Custom_Login_Facebook {
 
         return true;
 
+    }
+
+    public function query_facebook_id( $facebook_user_id ) {
+        global $wpdb;
+        if ( empty( $facebook_user_id ) ) {
+            return false;
+        }
+        $result = $wpdb->get_var( $wpdb->prepare( "
+    SELECT user_id
+    FROM $wpdb->usermeta
+    WHERE meta_key = 'facebook_sso_id'
+      AND meta_value = %s
+      LIMIT 1
+    ", $facebook_user_id ) );
+
+        if ( ! empty( $result ) ) {
+            return $result;
+        } else {
+            return false;
+        }
     }
 
     public function query_facebook_email( $email_address ) {
