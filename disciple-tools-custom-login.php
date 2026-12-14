@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Disciple.Tools - Custom Login
+ * Plugin Name: DEPRECATED - Disciple.Tools - Custom Login
  * Plugin URI: https://github.com/DiscipleTools/disciple-tools-custom-login
- * Description: Disciple.Tools - Custom Login adds a custom login/registration page with additional SSO options (Google, Facebook).
+ * Description: DELETE ME - I'm a deprecated plugin
  * Text Domain: disciple-tools-custom-login
  * Domain Path: /languages
  * Version:  0.3
@@ -56,7 +56,7 @@ function disciple_tools_custom_login() {
     return Disciple_Tools_Custom_Login::instance();
 
 }
-add_action( 'after_setup_theme', 'disciple_tools_custom_login', 20 );
+//add_action( 'after_setup_theme', 'disciple_tools_custom_login', 20 );
 
 /**
  * Singleton class for setting up the plugin.
